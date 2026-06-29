@@ -1,0 +1,12 @@
+flask==3.0.3
+flask-socketio==5.3.6
+python-socketio==5.11.4
+simple-websocket==1.1.0
+redis==5.0.8
+python-dotenv==1.0.1
+
+# Production async worker. eventlet does not yet support Python 3.13+, so it is
+# optional; the server defaults to ASYNC_MODE=threading. Install on a
+# compatible runtime (Python <=3.12) for high-concurrency deployments, or use
+# gevent instead.
+# eventlet==0.36.1
