@@ -1,0 +1,40 @@
+scripts/e2e_check.py
+  s_d73e26204e0f29::t_cb60ef68bc363e 1-101
+e2e_check.py
+  s_d73e26204e0f29::t_4db9ed4c02551e 1-86
+app/identity.py
+  s_d73e26204e0f29::t_926fab71e000ce 1-45
+client/index.html
+  h_cd0c7664f7f326 1-24
+client/client.js
+  s_d73e26204e0f29::t_f9f32b4d0ba9c9 1-112
+app/events.py
+  s_d73e26204e0f29::t_22f4f1094efcb8 57,94
+  s_d73e26204e0f29::t_ff58bdb5508cab 24-25,30-31
+  s_d73e26204e0f29::t_009fbdb6a738f7 1-23,26-29,32-56,58-93
+tests/test_phase1_events.py
+  s_d73e26204e0f29::t_60b0263f392a43 1-84
+client/styles.css
+  s_d73e26204e0f29::t_948acba963e2ba 1-73
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.4",
+  "base_commit_sha": "83d8d3029ebf9de5b57d177b309cc7a6594cf4ef",
+  "prompts": {},
+  "humans": {
+    "h_cd0c7664f7f326": {
+      "author": "fizy069 <mahirg4@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_d73e26204e0f29": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "654da142-a2b7-4513-b1b2-7bb45ca1985d",
+        "model": "gpt-5.3-codex"
+      },
+      "human_author": "fizy069 <mahirg4@gmail.com>"
+    }
+  }
+}
