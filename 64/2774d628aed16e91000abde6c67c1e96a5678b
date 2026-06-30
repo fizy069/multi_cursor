@@ -1,0 +1,25 @@
+app/state.py
+  s_7d3c758ff98e7f::t_41ebad2d8e049d 22-27,195-278
+  s_7d3c758ff98e7f::t_7fc63fec823a3e 279-281
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.4",
+  "base_commit_sha": "642774d628aed16e91000abde6c67c1e96a5678b",
+  "prompts": {},
+  "humans": {
+    "h_cd0c7664f7f326": {
+      "author": "fizy069 <mahirg4@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_7d3c758ff98e7f": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "57b3d0c1-a5c9-4d52-980a-1395de8b38a9",
+        "model": "gpt-5.3-codex"
+      },
+      "human_author": "fizy069 <mahirg4@gmail.com>"
+    }
+  }
+}
