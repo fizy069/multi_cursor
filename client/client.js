@@ -1,7 +1,9 @@
-/* Live Cursor Tracking — demo client (Phase 1).
+/* Live Cursor Tracking — demo client (Phases 1-3).
  *
- * Connects to the Socket.IO server, streams local cursor moves, and renders
- * every remote cursor as a colored pointer with a label.
+ * Connects to the Socket.IO server inside a *workspace* (room), streams local
+ * cursor moves, and renders every remote cursor as a colored pointer with a
+ * label. A stable clientId (persisted in localStorage) lets a brief
+ * disconnect/reconnect resume the same identity instead of spawning a ghost.
  */
 
 (function () {
@@ -10,12 +12,41 @@
   const stage = document.getElementById("stage");
   const meEl = document.getElementById("me");
   const countEl = document.getElementById("count");
+  const wsEl = document.getElementById("workspace");
 
   // userId -> { el, label, color }
   const cursors = new Map();
   let myUserId = null;
 
-  const socket = io({ transports: ["websocket"] });
+  // --- Identity & workspace resolution ------------------------------------
+
+  // Workspace comes from ?workspace=<id> (or ?ws=<id>), default "lobby".
+  const params = new URLSearchParams(window.location.search);
+  const workspaceId = params.get("workspace") || params.get("ws") || "lobby";
+
+  // Stable, per-browser client id so reconnects resume the same identity.
+  function getClientId() {
+    let id = null;
+    try {
+      id = window.localStorage.getItem("cursorClientId");
+      if (!id) {
+        id = "c-" + Math.random().toString(36).slice(2) + Date.now().toString(36);
+        window.localStorage.setItem("cursorClientId", id);
+      }
+    } catch (e) {
+      // localStorage unavailable (private mode): fall back to an ephemeral id.
+      id = "c-" + Math.random().toString(36).slice(2) + Date.now().toString(36);
+    }
+    return id;
+  }
+
+  const clientId = getClientId();
+  if (wsEl) wsEl.textContent = "workspace: " + workspaceId;
+
+  const socket = io({
+    transports: ["websocket"],
+    auth: { workspaceId: workspaceId, clientId: clientId },
+  });
 
   // --- Rendering helpers --------------------------------------------------
 
@@ -50,7 +81,10 @@
       cursors.set(userId, entry);
       updateCount();
     }
-    entry.el.style.transform = "translate(" + x + "px," + y + "px)";
+    // x/y may be null for a member who hasn't moved yet — park them off-stage.
+    const px = typeof x === "number" ? x : -50;
+    const py = typeof y === "number" ? y : -50;
+    entry.el.style.transform = "translate(" + px + "px," + py + "px)";
   }
 
   function removeCursor(userId) {
@@ -60,6 +94,14 @@
       cursors.delete(userId);
       updateCount();
     }
+  }
+
+  function clearCursors() {
+    cursors.forEach(function (entry) {
+      entry.el.remove();
+    });
+    cursors.clear();
+    updateCount();
   }
 
   function updateCount() {
@@ -76,15 +118,26 @@
 
   socket.on("session_welcome", function (me) {
     myUserId = me.userId;
-    meEl.textContent = me.label;
+    meEl.textContent = me.label + (me.reconnected ? " (resumed)" : "");
     meEl.style.background = me.color;
     updateCount();
+  });
+
+  // Phase 2: full picture of everyone already in the room. Rebuild from scratch
+  // so a reconnect can't leave stale cursors behind.
+  socket.on("workspace_snapshot", function (snap) {
+    clearCursors();
+    (snap.cursors || []).forEach(function (c) {
+      if (c.userId !== myUserId) {
+        upsertCursor(c.userId, c.x, c.y, c.color, c.label);
+      }
+    });
   });
 
   socket.on("user_join", function (user) {
     // Pre-create the cursor so the count is accurate even before first move.
     if (user.userId !== myUserId) {
-      upsertCursor(user.userId, -50, -50, user.color, user.label);
+      upsertCursor(user.userId, null, null, user.color, user.label);
     }
   });
 
@@ -98,7 +151,7 @@
   });
 
   socket.on("disconnect", function () {
-    meEl.textContent = "disconnected";
+    meEl.textContent = "disconnected — reconnecting…";
   });
 
   // --- Local cursor emission ---------------------------------------------
@@ -109,4 +162,10 @@
     const y = e.clientY - rect.top;
     socket.emit("cursor_move", { x: x, y: y });
   });
+
+  // Phase 3: periodic heartbeat keeps the server-side last-seen fresh so an
+  // idle-but-alive client is never reaped as a stale cursor.
+  setInterval(function () {
+    if (socket.connected) socket.emit("heartbeat");
+  }, 5000);
 })();

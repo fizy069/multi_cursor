@@ -9,12 +9,16 @@
   <body>
     <header class="bar">
       <strong>Live Cursors</strong>
+      <span id="workspace" class="count">workspace: lobby</span>
       <span id="me" class="me">connecting…</span>
       <span id="count" class="count">0 users</span>
     </header>
 
     <main id="stage" class="stage">
-      <p class="hint">Move your mouse. Open this page in a second tab to see another cursor.</p>
+      <p class="hint">
+        Move your mouse. Open this page in a second tab to see another cursor.
+        Add <code>?workspace=team-b</code> to the URL to join an isolated workspace.
+      </p>
     </main>
 
     <!-- Socket.IO client from CDN -->
