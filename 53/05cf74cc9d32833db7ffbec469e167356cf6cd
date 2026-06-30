@@ -1,0 +1,31 @@
+app/events.py
+  s_1a12d254d5038a::t_74dd3f41e52887 1,7-12,15-38,42-44,46-47,49,51,55-87,89-97,100-101,103-112,114-115,117-119,121,123-151,154-158,160-162,165-166,172,175-176,178,182-186,191-192,208
+  s_1a12d254d5038a::t_8f5c288043b540 187
+  s_1a12d254d5038a::t_6ee99490aaf48c 189-190
+  s_1a12d254d5038a::t_e0ef817707f059 193
+  s_1a12d254d5038a::t_252e241aa33edb 205-207
+  s_1a12d254d5038a::t_d2c62d86da48d8 209-211
+app/state.py
+  s_1a12d254d5038a::t_290c2f308cf9ae 1-191
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.4",
+  "base_commit_sha": "5305cf74cc9d32833db7ffbec469e167356cf6cd",
+  "prompts": {},
+  "humans": {
+    "h_cd0c7664f7f326": {
+      "author": "fizy069 <mahirg4@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_1a12d254d5038a": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "d74260b5-7a67-47ab-96d7-73917b63982e",
+        "model": "gpt-5.3-codex"
+      },
+      "human_author": "fizy069 <mahirg4@gmail.com>"
+    }
+  }
+}
