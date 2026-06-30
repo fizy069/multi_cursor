@@ -1,0 +1,32 @@
+tests/test_phase2_rooms.py
+  s_1a12d254d5038a::t_844625b895b5ad 1-124
+e2e_phase23_check.py
+  s_1a12d254d5038a::t_8bb0f53f38f33a 1-21,27-117,119-135
+  s_1a12d254d5038a::t_296fbaa5be8f75 22-26,118
+tests/test_phase3_reconnect.py
+  s_1a12d254d5038a::t_74dc0db7030365 1-111,113-114,116-122,125-251
+  s_1a12d254d5038a::t_d351a885ca7206 112,115,123-124
+tests/test_phase1_events.py
+  s_1a12d254d5038a::t_0102765aa0d6cb 5-9,12-13,16,21-25,31
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.4",
+  "base_commit_sha": "7dd4394ab6ac8d35b9bee780292503be023b51cf",
+  "prompts": {},
+  "humans": {
+    "h_cd0c7664f7f326": {
+      "author": "fizy069 <mahirg4@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_1a12d254d5038a": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "d74260b5-7a67-47ab-96d7-73917b63982e",
+        "model": "gpt-5.3-codex"
+      },
+      "human_author": "fizy069 <mahirg4@gmail.com>"
+    }
+  }
+}
