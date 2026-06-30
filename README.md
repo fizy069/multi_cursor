@@ -1,13 +1,15 @@
 # Live Cursor Tracking Backend
 
 Real-time, multi-user cursor sharing for a collaborative workspace. Built with
-**Flask** + **Flask-SocketIO** (WebSocket transport via **eventlet**), with a
-path to horizontal scaling through a **Redis** message queue.
+**Flask** + **Flask-SocketIO** (WebSocket transport), scaled horizontally across
+multiple replicas through a **Redis** message queue + Redis-backed shared state.
 
-> Status: **Phase 0** (scaffolding), **Phase 1** (core real-time cursor
-> tracking), **Phase 2** (workspaces/rooms + join snapshot) and **Phase 3**
-> (reconnection, grace window, stale-cursor TTL, hardened validation) are
-> implemented. See [`iterative_plan.md`](iterative_plan.md) for the full roadmap.
+> Status: Phases **0** (scaffolding), **1** (core real-time cursor tracking),
+> **2** (workspaces/rooms + join snapshot), **3** (reconnection, grace window,
+> stale-cursor TTL, hardened validation), **4** (horizontal scaling: Redis
+> message queue + Redis-backed registry, Docker/Compose + Nginx) and **6**
+> (demo client + load test) are implemented. See
+> [`iterative_plan.md`](iterative_plan.md) for the full roadmap.
 
 ## Project structure
 
@@ -16,17 +18,24 @@ app/
   __init__.py     # package marker
   config.py       # env-driven configuration
   identity.py     # userId + color/label assignment
-  state.py        # RoomRegistry: per-workspace members + cursor state (Phase 2/3)
+  state.py        # RoomRegistry (in-memory) + RedisRoomRegistry (Phase 4) + factory
   events.py       # Socket.IO event handlers (cursor tracking)
-  server.py       # Flask + Socket.IO application factory
+  server.py       # Flask + Socket.IO application factory (Redis message queue)
 client/
   index.html      # demo page
   styles.css
-  client.js       # connects, streams cursor moves, renders remote cursors
+  client.js       # connects, streams moves, renders cursors, auto-reconnect+backoff
 tests/
   test_phase1_events.py
   test_phase2_rooms.py
   test_phase3_reconnect.py
+  test_phase4_redis.py     # Redis-backed registry (via fakeredis)
+scripts/
+  load_test.py    # Phase 6: simulate 100+ concurrent cursor users
+Dockerfile
+docker-compose.yml         # redis + 2 app replicas + nginx (Phase 4)
+deploy/
+  nginx.conf      # sticky sessions + WebSocket upgrade
 run.py            # development entry point
 requirements.txt
 .env.example
@@ -91,10 +100,92 @@ socket (`include_self=False`).
 
 ## Testing
 
+The full suite (47 tests) runs without a real network, eventlet loop, or Redis
+server — the Redis-backed registry tests use an in-memory `fakeredis`:
+
 ```powershell
-pip install pytest
+pip install -r requirements.txt   # includes pytest deps (fakeredis, lupa)
 pytest
 ```
+
+| File | Covers |
+| ---- | ------ |
+| `tests/test_phase1_events.py` | identity, broadcast-to-others, validation, leave |
+| `tests/test_phase2_rooms.py`  | workspace isolation, join snapshot, room scoping |
+| `tests/test_phase3_reconnect.py` | reconnect grace, stale/zombie reap, coord validation |
+| `tests/test_phase4_redis.py`  | Redis-backed registry parity + atomic single-winner eviction |
+
+## Horizontal scaling & multi-server deployment (Phase 4)
+
+A single replica keeps room/cursor state in process. To run **N interchangeable
+replicas behind a load balancer** — where replicas can be killed/restarted/
+upgraded at any time — set `REDIS_URL`. Redis then serves **both**:
+
+- the **Socket.IO message queue**, so a broadcast on one replica fans out to
+  clients connected to every other replica; and
+- the **shared cursor registry** (`RedisRoomRegistry`), so any replica can serve
+  a join snapshot and resume a reconnecting user's identity.
+
+Selecting the implementation is automatic: `REDIS_URL` empty ⇒ in-process
+registry (single server); `REDIS_URL` set ⇒ Redis-backed registry. No code
+changes, just configuration.
+
+### One command (Docker Compose)
+
+```powershell
+docker compose up --build
+```
+
+This starts `redis` + **two** app replicas (`app1`, `app2`) + `nginx` on
+<http://localhost:8080>. Open two browser tabs there: even though sticky sessions
+may pin each tab to a *different* replica, their cursors sync through Redis.
+
+### Load-balancer requirements
+
+- **Sticky sessions (session affinity).** A Socket.IO connection handshakes over
+  HTTP then upgrades to WebSocket; every request for one connection must reach
+  the same replica. [`deploy/nginx.conf`](deploy/nginx.conf) uses `ip_hash` (the
+  OSS-nginx way to do this). Cross-client delivery still flows through Redis, so
+  affinity is not a scaling bottleneck.
+- **WebSocket upgrade headers** must be forwarded (`Upgrade`/`Connection`,
+  HTTP/1.1) with long read/send timeouts.
+- **One eventlet worker per process** — scale *out* with more replicas, not more
+  workers per replica. The image runs
+  `gunicorn --worker-class eventlet --workers 1`.
+
+### Replica kill / restart / upgrade — client behaviour
+
+When a replica goes away, its sockets drop. The demo client
+([`client/client.js`](client/client.js)) is configured for **auto-reconnect with
+exponential backoff + jitter** and reconnects (likely to a survivor). Because the
+stable `clientId` + identity + last position live in Redis, the user resumes with
+no ghost cursor and no lost position — a replica failover looks like an ordinary
+brief network drop. The vacated member is cleaned up by whichever replica's
+sweeper wins the atomic eviction after the grace window.
+
+## Load testing (Phase 6)
+
+[`scripts/load_test.py`](scripts/load_test.py) spins up many async Socket.IO
+clients that stream cursor moves and measure broadcast throughput + one-way
+latency.
+
+```powershell
+# Self-contained smoke (starts an in-process server):
+python scripts/load_test.py --serve --users 100 --duration 12
+
+# Against the scaled stack for representative numbers:
+python scripts/load_test.py --url http://localhost:8080 --users 200
+```
+
+Useful flags: `--rate` (moves/sec per user), `--workspaces N` (spread users
+across rooms), `--transport`, `--ramp` (seconds between connects). The harness
+reports connected users, moves sent, updates received, and latency percentiles,
+and exits non-zero if the target isn't met.
+
+> Note: under `--serve` the embedded **Werkzeug dev server** puts each WebSocket
+> on its own OS thread and saturates around ~100 connections (latency climbs).
+> That is a dev-server limit, not the protocol — point the load test at the
+> Docker/Compose stack (eventlet workers + replicas) for real throughput.
 
 ## Configuration
 
@@ -112,4 +203,4 @@ All configuration is environment-driven (see [`.env.example`](.env.example)):
 | `SWEEP_INTERVAL`       | `5`            | Background sweeper period (seconds)                |
 | `MAX_COORD`            | `100000`       | Max accepted `abs(x)`/`abs(y)` for a cursor move   |
 | `SWEEPER_ENABLED`      | `true`         | Auto-start the cleanup sweeper (disabled in tests) |
-| `REDIS_URL`            | _(empty)_      | Redis message queue for multi-server (Phase 4)     |
+| `REDIS_URL`            | _(empty)_      | Redis message queue **and** shared registry; set to enable multi-server (Phase 4) |
