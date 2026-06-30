@@ -1,0 +1,24 @@
+architecture.md
+  s_3b6ab34231c206::t_cd45a86992ae94 1-396
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.4",
+  "base_commit_sha": "59ae0db9f0026937894aa26280be10721d33ed29",
+  "prompts": {},
+  "humans": {
+    "h_cd0c7664f7f326": {
+      "author": "fizy069 <mahirg4@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_3b6ab34231c206": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "f3669d39-aff5-4a0d-89f2-a2b9bc532169",
+        "model": "unknown"
+      },
+      "human_author": "fizy069 <mahirg4@gmail.com>"
+    }
+  }
+}
