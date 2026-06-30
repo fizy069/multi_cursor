@@ -1,0 +1,30 @@
+docker-compose.yml
+  s_7d3c758ff98e7f::t_d8a1995396dd6a 1-58
+Dockerfile
+  h_cd0c7664f7f326 1-34
+.dockerignore
+  h_cd0c7664f7f326 1-12
+deploy/nginx.conf
+  s_7d3c758ff98e7f::t_dafa5ac11bd201 1-42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.4",
+  "base_commit_sha": "2dda49de7bcf63dab6d282b446092c17ef4cfa3f",
+  "prompts": {},
+  "humans": {
+    "h_cd0c7664f7f326": {
+      "author": "fizy069 <mahirg4@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_7d3c758ff98e7f": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "57b3d0c1-a5c9-4d52-980a-1395de8b38a9",
+        "model": "gpt-5.3-codex"
+      },
+      "human_author": "fizy069 <mahirg4@gmail.com>"
+    }
+  }
+}
