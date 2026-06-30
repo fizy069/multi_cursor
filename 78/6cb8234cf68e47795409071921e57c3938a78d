@@ -1,0 +1,24 @@
+client/client.js
+  s_d2185f674bffc5::t_643c10ff87a81b 27-32,36,39,42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.4",
+  "base_commit_sha": "786cb8234cf68e47795409071921e57c3938a78d",
+  "prompts": {},
+  "humans": {
+    "h_cd0c7664f7f326": {
+      "author": "fizy069 <mahirg4@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_d2185f674bffc5": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "2bc3674b-9e4b-4431-83b3-e4fa65f942f2",
+        "model": "unknown"
+      },
+      "human_author": "fizy069 <mahirg4@gmail.com>"
+    }
+  }
+}
