@@ -1,0 +1,24 @@
+requirements.txt
+  s_d2185f674bffc5::t_04d5efc31e3d5d 6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.4",
+  "base_commit_sha": "97e817350043b6da76c984eca2d4eebeb4f0940a",
+  "prompts": {},
+  "humans": {
+    "h_cd0c7664f7f326": {
+      "author": "fizy069 <mahirg4@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_d2185f674bffc5": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "2bc3674b-9e4b-4431-83b3-e4fa65f942f2",
+        "model": "unknown"
+      },
+      "human_author": "fizy069 <mahirg4@gmail.com>"
+    }
+  }
+}
