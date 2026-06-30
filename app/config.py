@@ -48,5 +48,31 @@ class Config:
     # "eventlet" or "gevent" on a compatible Python runtime (see README).
     ASYNC_MODE: str = os.getenv("ASYNC_MODE", "threading").strip() or "threading"
 
+    # --- Phase 2: rooms / workspaces ------------------------------------
+    # Workspace used when a client connects without specifying one.
+    DEFAULT_WORKSPACE: str = os.getenv("DEFAULT_WORKSPACE", "lobby").strip() or "lobby"
+
+    # --- Phase 3: reconnection & robustness -----------------------------
+    # How long (seconds) a disconnected member is kept before being declared
+    # "left". A reconnect with the same clientId inside this window resumes the
+    # same identity — preventing ghost users on brief network blips.
+    RECONNECT_GRACE: float = float(os.getenv("RECONNECT_GRACE", "10"))
+
+    # Hard TTL (seconds) for a cursor that still looks connected but has gone
+    # silent (no move/heartbeat) — defends against zombie sockets the transport
+    # failed to reap. Must be comfortably larger than the client heartbeat.
+    CURSOR_TTL: float = float(os.getenv("CURSOR_TTL", "60"))
+
+    # How often (seconds) the background sweeper runs.
+    SWEEP_INTERVAL: float = float(os.getenv("SWEEP_INTERVAL", "5"))
+
+    # Reject cursor coordinates whose absolute value exceeds this bound (defends
+    # against malformed/oversized payloads). Generous enough for any real screen.
+    MAX_COORD: float = float(os.getenv("MAX_COORD", "100000"))
+
+    # Whether the background sweeper auto-starts. Disabled in unit tests, which
+    # drive the sweep deterministically instead of relying on a timer thread.
+    SWEEPER_ENABLED: bool = _bool(os.getenv("SWEEPER_ENABLED"), default=True)
+
 
 config = Config()
