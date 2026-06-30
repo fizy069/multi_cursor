@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.git/
+.gitignore
+tests/
+scripts/
+e2e_check.py
+e2e_phase23_check.py
+*.md
+.env

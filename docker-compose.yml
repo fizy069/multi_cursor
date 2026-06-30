@@ -1,0 +1,58 @@
+# Phase 4 — multi-replica deployment proving cross-server cursor sync.
+#
+#   client ──> nginx (sticky LB, :8080) ──┬──> app1 ─┐
+#                                          └──> app2 ─┤── share state via ──> redis
+#
+# Both replicas connect to the same Redis: it is BOTH the Socket.IO message
+# queue (broadcasts fan out to every replica) AND the backing store for the
+# room/cursor registry (any replica can serve a snapshot). Bring it up with:
+#
+#   docker compose up --build
+#
+# then open http://localhost:8080 in two browser tabs — even though the tabs
+# may be pinned to different replicas, their cursors sync through Redis.
+
+services:
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  app1:
+    build: .
+    restart: unless-stopped
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      ASYNC_MODE: eventlet
+      SECRET_KEY: change-me-in-production
+      CORS_ALLOWED_ORIGINS: "*"
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  app2:
+    build: .
+    restart: unless-stopped
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      ASYNC_MODE: eventlet
+      SECRET_KEY: change-me-in-production
+      CORS_ALLOWED_ORIGINS: "*"
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  nginx:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    volumes:
+      - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - app1
+      - app2
