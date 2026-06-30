@@ -2,7 +2,7 @@
  *
  * Connects to the Socket.IO server inside a *workspace* (room), streams local
  * cursor moves, and renders every remote cursor as a colored pointer with a
- * label. A stable clientId (persisted in localStorage) lets a brief
+ * label. A stable clientId (persisted in sessionStorage) lets a brief
  * disconnect/reconnect resume the same identity instead of spawning a ghost.
  */
 
@@ -24,17 +24,22 @@
   const params = new URLSearchParams(window.location.search);
   const workspaceId = params.get("workspace") || params.get("ws") || "lobby";
 
-  // Stable, per-browser client id so reconnects resume the same identity.
+  // Stable, per-tab client id so reconnects resume the same identity. We use
+  // sessionStorage (not localStorage) on purpose: localStorage is shared across
+  // every tab of the same origin, so two tabs would send the *same* clientId and
+  // the server would treat the second tab as a reconnect of the first — both
+  // tabs end up with one identity and never see each other. sessionStorage is
+  // scoped to a single tab yet still survives reloads/reconnects within it.
   function getClientId() {
     let id = null;
     try {
-      id = window.localStorage.getItem("cursorClientId");
+      id = window.sessionStorage.getItem("cursorClientId");
       if (!id) {
         id = "c-" + Math.random().toString(36).slice(2) + Date.now().toString(36);
-        window.localStorage.setItem("cursorClientId", id);
+        window.sessionStorage.setItem("cursorClientId", id);
       }
     } catch (e) {
-      // localStorage unavailable (private mode): fall back to an ephemeral id.
+      // sessionStorage unavailable (private mode): fall back to an ephemeral id.
       id = "c-" + Math.random().toString(36).slice(2) + Date.now().toString(36);
     }
     return id;
