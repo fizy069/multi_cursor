@@ -43,9 +43,21 @@
   const clientId = getClientId();
   if (wsEl) wsEl.textContent = "workspace: " + workspaceId;
 
+  // Phase 4: explicit auto-reconnect with exponential backoff + jitter. In a
+  // multi-replica deployment a replica can be killed/restarted/upgraded at any
+  // time; the client must reconnect on its own. The stable clientId (sent in
+  // auth on every attempt) means a reconnect — even onto a *different* replica
+  // behind the load balancer — resumes the same identity from shared (Redis)
+  // state. We also allow a polling fallback so the upgrade still succeeds if a
+  // proxy briefly blocks the WebSocket upgrade during a rollover.
   const socket = io({
-    transports: ["websocket"],
+    transports: ["websocket", "polling"],
     auth: { workspaceId: workspaceId, clientId: clientId },
+    reconnection: true,
+    reconnectionAttempts: Infinity,
+    reconnectionDelay: 500, // first retry after ~0.5s
+    reconnectionDelayMax: 5000, // cap backoff at 5s
+    randomizationFactor: 0.5, // jitter so replicas don't get a thundering herd
   });
 
   // --- Rendering helpers --------------------------------------------------

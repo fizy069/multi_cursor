@@ -48,7 +48,7 @@ from flask_socketio import SocketIO, emit, join_room
 
 from .config import config
 from .identity import default_label, new_user_id, next_color
-from .state import RoomRegistry
+from .state import create_registry
 
 logger = logging.getLogger(__name__)
 
@@ -87,14 +87,16 @@ def _new_identity() -> tuple[str, str, str]:
     return user_id, next_color(), default_label(user_id)
 
 
-def register_handlers(socketio: SocketIO) -> RoomRegistry:
+def register_handlers(socketio: SocketIO):
     """Attach cursor-tracking handlers and return the backing registry.
 
     The registry and a ``run_sweep_once`` helper are also attached to
-    ``socketio`` so tests can drive cleanup deterministically.
+    ``socketio`` so tests can drive cleanup deterministically. The concrete
+    registry (in-process vs. Redis-backed for multi-replica scaling) is chosen
+    by :func:`create_registry` from configuration.
     """
 
-    registry = RoomRegistry()
+    registry = create_registry()
 
     @socketio.on("connect")
     def handle_connect(auth=None):
